@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 295" role="img">
+<title>Opening quote by prior probability and number of rounds, zero inventory</title>
+<rect width="900" height="295" rx="8" fill="#f5f6f5"/>
+<g font-family="Arial, sans-serif" font-size="17" fill="#182b32">
+<text x="26" y="35" font-weight="bold">Optimal opening quote</text>
+<text x="26" y="77" font-size="15">Rounds</text>
+<rect x="488" y="21" width="15" height="15" rx="2" fill="#b34d30"/><text x="510" y="35">Ask</text>
+<rect x="586" y="21" width="15" height="15" rx="2" fill="#cdd4d5"/><text x="608" y="35">Pass</text>
+<rect x="684" y="21" width="15" height="15" rx="2" fill="#53549e"/><text x="706" y="35">Both</text>
+<rect x="782" y="21" width="15" height="15" rx="2" fill="#13786e"/><text x="804" y="35">Bid</text>
+<text x="114" y="77" text-anchor="middle">0%</text>
+<text x="299" y="77" text-anchor="middle">25%</text>
+<text x="484" y="77" text-anchor="middle">50%</text>
+<text x="669" y="77" text-anchor="middle">75%</text>
+<text x="854" y="77" text-anchor="middle">100%</text>
+<text x="80" y="107" text-anchor="end">1</text>
+<rect x="114.000" y="89" width="317.143" height="25" fill="#b34d30"><title>ask from 0.00% to 42.86%</title></rect>
+<rect x="431.143" y="89" width="105.714" height="25" fill="#cdd4d5"><title>pass from 42.86% to 57.14%</title></rect>
+<rect x="536.857" y="89" width="317.143" height="25" fill="#13786e"><title>bid from 57.14% to 100.00%</title></rect>
+<text x="80" y="140" text-anchor="end">2–9</text>
+<rect x="114.000" y="122" width="370.000" height="25" fill="#b34d30"><title>ask from 0.00% to 50.00%</title></rect>
+<rect x="484.000" y="122" width="370.000" height="25" fill="#13786e"><title>bid from 50.00% to 100.00%</title></rect>
+<text x="80" y="173" text-anchor="end">10</text>
+<rect x="114.000" y="155" width="355.667" height="25" fill="#b34d30"><title>ask from 0.00% to 48.06%</title></rect>
+<rect x="469.667" y="155" width="28.666" height="25" fill="#53549e"><title>both from 48.06% to 51.94%</title></rect>
+<rect x="498.333" y="155" width="355.667" height="25" fill="#13786e"><title>bid from 51.94% to 100.00%</title></rect>
+<text x="80" y="206" text-anchor="end">11</text>
+<rect x="114.000" y="188" width="326.909" height="25" fill="#b34d30"><title>ask from 0.00% to 44.18%</title></rect>
+<rect x="440.909" y="188" width="86.182" height="25" fill="#53549e"><title>both from 44.18% to 55.82%</title></rect>
+<rect x="527.091" y="188" width="326.909" height="25" fill="#13786e"><title>bid from 55.82% to 100.00%</title></rect>
+<text x="80" y="239" text-anchor="end">12</text>
+<rect x="114.000" y="221" width="294.635" height="25" fill="#b34d30"><title>ask from 0.00% to 39.82%</title></rect>
+<rect x="408.635" y="221" width="150.729" height="25" fill="#53549e"><title>both from 39.82% to 60.18%</title></rect>
+<rect x="559.365" y="221" width="294.635" height="25" fill="#13786e"><title>bid from 60.18% to 100.00%</title></rect>
+<text x="484" y="278" text-anchor="middle">Prior probability of high settlement</text>
+</g></svg>

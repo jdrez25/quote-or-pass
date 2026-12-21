@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote or pass? · Bayesian market making</title>
+<style>
+:root {
+  --paper:#faf9f6; --ink:#182b32; --muted:#50646a; --rule:#cfd6d4;
+  --bid:#13786e; --ask:#b34d30; --both:#53549e; --pass:#cdd4d5;
+}
+* { box-sizing:border-box }
+body {
+  margin:0; background:var(--paper); color:var(--ink);
+  font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+main { width:min(1040px,92%); margin:32px auto 60px }
+header, .controls, .actions, .stats, .legend, .view { display:flex; align-items:center; gap:20px }
+header, .controls, .view { justify-content:space-between }
+header { border-top:3px solid; padding:20px 0 }
+h1,h2,p { margin:0 }
+h1,h2 { font:normal 52px/1.15 Georgia,serif; letter-spacing:-.03em }
+h1 em { color:var(--bid) }
+h2 { font-size:26px; margin-bottom:12px }
+.kicker { text-transform:uppercase; font:bold 11px/1.5 ui-monospace,monospace; letter-spacing:.1em }
+.kicker { color:var(--bid); margin-bottom:5px }
+header p { max-width:480px; color:var(--muted); text-wrap:pretty }
+button,select { font:inherit; color:inherit; background:white; cursor:pointer; border:1px solid #abb9bc; border-radius:5px; padding:6px 13px }
+button:disabled, select:disabled, input:disabled { opacity:.52; cursor:default }
+button:hover:enabled { border-color:var(--ink); background:#eff3f3 }
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible { outline:3px solid #2570ca; outline-offset:3px }
+.controls { border-block:1px solid var(--rule); padding:12px 0; font-size:14px }
+.controls label { display:flex; gap:10px; align-items:center }
+#start { min-width:39px }
+input { accent-color:var(--bid); width:160px }
+.actions { gap:8px }
+.stats { padding:17px 0; gap:0; border-bottom:1px solid var(--rule) }
+.stats div { flex:1; color:var(--muted); font-size:13px }
+.stats strong { display:block; font-size:26px; font-weight:550; letter-spacing:-.025em; color:var(--ink) }
+.stats div:last-child { text-align:right }
+.stats div:last-child strong { color:var(--bid) }
+.view { align-items:start; padding:24px 0; gap:5% }
+section { min-width:0; flex:1 }
+.hint, footer, details { font-size:13px; color:var(--muted); text-wrap:pretty }
+.hint { margin-top:10px }
+.legend { gap:16px; font-size:13px; margin-bottom:13px }
+.legend span::before { content:""; display:inline-block; width:.8em; height:.8em; margin-right:5px; background:var(--color) }
+#map { margin:0 10px 0 37px; position:relative; font:13px/1.3 ui-monospace,monospace }
+.row { position:relative; display:flex; align-items:center; height:24px; margin:4px 0; opacity:.72 }
+.row.active { opacity:1; outline:2px solid var(--ink); outline-offset:0 }
+.row b { position:absolute; right:calc(100% + 12px); font-weight:400 }
+.active b { font-weight:bold }
+.row span { height:100% }
+#marker { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--ink); box-shadow:0 0 0 1px white; transform:translateX(-50%) }
+#marker::before { content:""; position:absolute; top:-4px; left:-4px; border:5px solid transparent; border-top-color:var(--ink) }
+.axis { margin:7px 10px 0 37px; display:flex; justify-content:space-between; font-size:12px; color:var(--muted) }
+.axis span { width:0; display:flex; justify-content:center }
+#quotes { display:grid; gap:6px }
+.quote,.columns { display:grid; grid-template-columns:1.4fr .9fr 1fr .9fr; gap:6px; align-items:center; text-align:right; padding:9px 11px }
+.columns { font-size:12px; color:var(--muted); padding-block:0 5px }
+.quote span:first-child,.columns span:first-child { text-align:left }
+.quote span:first-child { font-weight:600 }
+.quote[aria-pressed=true], .quote[aria-pressed=true]:hover { color:white; background:var(--ink); border-color:var(--ink) }
+.quote small { margin-left:7px; font-weight:400; font-size:11px }
+#events { display:grid; grid-template-columns:repeat(3,1fr); gap:10px }
+.event { text-align:left; padding:14px }
+.event strong { font-size:19px; margin-right:6px; font-weight:600 }
+.event span { font-size:13px; color:var(--muted); display:block; margin-top:4px }
+.event b { float:right; font-weight:500; font-size:18px }
+#history,details { margin-top:22px; padding-top:16px; border-top:1px solid var(--rule) }
+table { width:100%; border-collapse:collapse; font-size:14px }
+th,td { padding:7px 4px; text-align:right; border-bottom:1px solid #e1e5e3 }
+th { color:var(--muted); font-weight:500 }
+th:nth-child(-n+3),td:nth-child(-n+3) { text-align:left }
+summary { cursor:pointer; color:var(--ink); font-size:15px }
+details p { margin:10px 0; max-width:84ch }
+footer { margin-top:18px }
+@media(max-width:820px) {
+  main { max-width:590px; margin-top:17px }
+  header,.view { display:grid; gap:16px }
+  header { gap:8px; padding:15px 0 }
+  h1 { font-size:42px }
+  h2 { font-size:23px }
+  .controls { flex-wrap:wrap; gap:10px }
+  input { width:100px }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px }
+  .stats div:last-child { text-align:left }
+  .stats strong { font-size:22px }
+  #events { grid-template-columns:1fr }
+  .event { padding:10px 13px }
+  .view { padding:18px 0 }
+  table { font-size:12px }
+}
+@media(max-width:490px) {
+  body { font-size:14px }
+  .controls label:last-of-type { order:3; width:100% }
+  .controls input { flex:1; min-width:0 }
+  .stats { grid-template-columns:repeat(2,1fr); padding:10px 0; gap:8px }
+  .quote,.columns { padding-inline:6px; font-size:13px }
+  .columns { font-size:11px }
+  th,td { padding:6px 2px }
+  .quote small { margin-left:4px }
+  button,select { padding-inline:9px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <div class="kicker">Bayesian market making</div>
+    <h1>Quote <em>or</em> pass?</h1>
+  </div>
+  <p>The asset settles at −2 or +2 ticks. At +2, customers buy four times as often as they sell. At −2, the odds reverse. Choose a quote, then follow any possible outcome. Even silence can move your estimate.</p>
+</header>
+<div class="controls">
+  <label>Rounds <select id="horizon">
+    <option>1</option><option>2</option><option>3</option><option>4</option>
+    <option>5</option><option>6</option><option>7</option><option>8</option>
+    <option>9</option><option selected>10</option><option>11</option><option>12</option>
+  </select></label>
+  <label><span>Starting P(+2)</span> <input aria-label="Starting probability of high settlement" type="range" min="0" max="100" value="50" id="prior"><span id="start"></span></label>
+  <div class="actions"><button id="undo">Undo</button><button id="reset">Reset</button></div>
+</div>
+<div class="stats" aria-live="polite">
+  <div>Rounds left<strong id="remaining"></strong></div>
+  <div>Current P(+2)<strong id="belief"></strong></div>
+  <div>Inventory<strong id="position"></strong></div>
+  <div>Expected P&amp;L (ticks)<strong id="pnl"></strong></div>
+</div>
+<div class="view" id="decision">
+  <section>
+    <h2>Optimal quote by inventory</h2>
+    <div class="legend">
+      <span style="--color:var(--bid)">Bid</span><span style="--color:var(--ask)">Ask</span>
+      <span style="--color:var(--both)">Both</span><span style="--color:var(--pass)">Pass</span>
+    </div>
+    <div id="map" role="img"></div>
+    <div class="axis"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+    <p class="hint">The line marks P(+2). The outlined row is your inventory. At a tie, the chart shows one optimal action.</p>
+  </section>
+  <section>
+    <h2>Choose a quote</h2>
+    <div class="columns"><span>Action</span><span>Now</span><span>Later</span><span>Total</span></div>
+    <div id="quotes"></div>
+    <p class="hint">Expected gains in ticks from this point, assuming optimal play after this round. A bid buys at −1. An ask sells at +1.</p>
+  </section>
+</div>
+<section>
+  <h2 id="heading">Choose an observation</h2>
+  <div id="events"></div>
+  <p class="hint" id="explanation"></p>
+</section>
+<section id="history" hidden>
+  <h2>Order history</h2>
+  <table>
+    <thead><tr><th>Round</th><th>Quote</th><th>Observed</th><th>P(+2)</th><th>Units</th><th>Cash</th></tr></thead>
+    <tbody id="orders"></tbody>
+  </table>
+</section>
+<details>
+  <summary>Rules and calculations</summary>
+  <p>Each round brings one independent draw given the fixed settlement value. At +2, the customer buys with probability 4/6, sells with 1/6 and stays idle with 1/6. At −2, buy and sell probabilities swap.</p>
+  <p>You see your own fills only. A bid fills when a customer sells. An ask fills when a customer buys. If you only bid, a buyer and an idle customer look the same. You can hold between −2 and +2 units. Passing consumes one round and gives no information.</p>
+  <p>For an observation with likelihoods H and L under high and low settlement, the updated probability is pH / (pH + (1 − p)L). The solver chooses the quote with the highest expected gain across all possible observations.</p>
+  <p>“Now” values this round’s trade at settlement. “Later” adds the best expected gains from future trades. Expected P&amp;L includes both, plus cash and the expected settlement value of inventory you already hold. Figures are rounded independently.</p>
+</details>
+<footer>A finite decision model with fixed prices and synthetic order flow.</footer>
+</main>
+<script type="application/json" id="policy">__POLICY__</script>
+<script type="module">
+__MODEL__
+const el = id => document.getElementById(id)
+const policy = JSON.parse(el('policy').textContent)
+const labels = {bid:'Bid', ask:'Ask', both:'Both', pass:'Pass'}
+const path = []
+
+function pct(p) {
+  if (0 < p && p < 0.001) return '<0.1%'
+  if (0.999 < p && p < 1) return '>99.9%'
+  return (p * 100).toFixed(1) + '%'
+}
+const units = q => q > 0 ? '+' + q : String(q).replace('-', '−')
+const ticks = v => Math.abs(v) < 0.0005 ? '0.000' : v.toFixed(3).replace('-', '−')
+
+const best = state => optimal(policy, state)
+
+function drawMap(state, optimal) {
+  const map = el('map')
+  map.setAttribute('aria-label', 'At inventory ' + state.q + ' and P(+2) of ' +
+                   pct(state.p) + ', an optimal action is ' + labels[optimal])
+  map.innerHTML = ''
+  for (let q = 2; q >= -2; q--) {
+    const row = document.createElement('div')
+    row.className = q === state.q ? 'row active' : 'row'
+    row.innerHTML = '<b>' + units(q) + '</b>'
+    // A change in the optimal continuation need not change today's quote.
+    const segments = policy[state.left + ',' + q].filter((row, i, rows) =>
+      !i || row[3] !== rows[i-1][3])
+    segments.forEach(([start, , , action], i) => {
+      const end = segments[i+1]?.[0] ?? 1
+      const band = document.createElement('span')
+      band.style.width = (end - start)*100 + '%'
+      band.style.background = 'var(--' + action + ')'
+      band.title = labels[action] + ' · ' + pct(start) + ' to ' + pct(end)
+      row.append(band)
+    })
+    map.append(row)
+  }
+  const marker = document.createElement('div')
+  marker.id = 'marker'
+  marker.style.left = state.p * 100 + '%'
+  map.append(marker)
+}
+
+function choose(state, action, branches, total) {
+  for (const button of el('quotes').children) {
+    button.setAttribute('aria-pressed', button.value === action)
+  }
+  const events = el('events')
+  events.innerHTML = ''
+  for (const {next, probability} of branches) {
+    const button = document.createElement('button')
+    button.className = 'event'
+    button.innerHTML = '<b>' + pct(probability) + '</b><strong>' + next.name +
+      '</strong><span>P(+2) → ' + pct(next.p) + ' · Inventory ' + units(next.q) + '</span>'
+    button.onclick = () => { path.push(next); render() }
+    events.append(button)
+  }
+  el('pnl').textContent = ticks(state.cash + state.q * (4 * state.p - 2) + total)
+  el('explanation').textContent = {
+    pass:'Passing rules out a fill. The probability of high settlement stays the same.',
+    bid:'No fill means the customer wanted to buy or stayed idle. Either way, you saw no seller.',
+    ask:'No fill means the customer wanted to sell or stayed idle. Either way, you saw no buyer.',
+    both:'No fill identifies an idle customer. This is equally likely at either settlement.'
+  }[action]
+}
+
+function render() {
+  const state = path.at(-1)
+  const {left, q, p, cash} = state
+  el('horizon').disabled = el('prior').disabled = path.length > 1
+  el('undo').disabled = el('history').hidden = path.length === 1
+  el('remaining').textContent = left
+  el('belief').textContent = pct(p)
+  el('position').textContent = units(q)
+  el('orders').innerHTML = path.slice(1).map((step,i) => {
+    const cells = [i+1, labels[step.action], step.name, pct(step.p), units(step.q), step.cash]
+    return '<tr><td>' + cells.join('</td><td>') + '</td></tr>'
+  }).join('')
+  el('decision').style.display = left ? '' : 'none'
+  if (!left) {
+    el('pnl').textContent = ticks(cash + q * (4 * p - 2))
+    el('heading').textContent = 'Settlement'
+    el('events').innerHTML = ''
+    el('explanation').textContent = 'Final P&L is ' + (cash - 2*q) + ' ticks at −2 (' +
+      pct(1-p) + ') or ' + (cash + 2*q) + ' ticks at +2 (' + pct(p) + ').'
+    return
+  }
+  el('heading').textContent = 'Choose an observation'
+  const optimal = best(state)
+  drawMap(state, optimal.action)
+  el('quotes').innerHTML = ''
+  for (const [action, label] of Object.entries(labels)) {
+    const branches = outcomes(state, action)
+    let now = 0, later = 0
+    for (const {probability, gain, next} of branches) {
+      now += probability * gain
+      later += probability * best(next).value
+    }
+    const button = document.createElement('button')
+    button.className = 'quote'
+    button.value = action
+    button.disabled = !branches.length
+    // The browser evaluates the exported rational payoffs in floating point.
+    const tied = branches.length && Math.abs(now + later - optimal.value) < 1e-11
+    const tag = tied ? '<small>Best</small>' : ''
+    const values = branches.length ? [now, later, now+later].map(ticks) : ['—','—','Limit']
+    button.innerHTML = '<span>' + label + tag + '</span><span>' + values.join('</span><span>') + '</span>'
+    button.onclick = () => choose(state, action, branches, now + later)
+    el('quotes').append(button)
+  }
+  el('quotes').querySelector('[value=' + optimal.action + ']').click()
+}
+
+function reset() {
+  path.length = 0
+  el('start').textContent = el('prior').value + '%'
+  path.push({left:Number(el('horizon').value), p:el('prior').value / 100, q:0, cash:0})
+  render()
+}
+el('reset').onclick = reset
+el('undo').onclick = () => { path.pop(); render() }
+el('prior').oninput = el('horizon').onchange = reset
+reset()
+</script>
+</body>
+</html>
