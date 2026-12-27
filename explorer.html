@@ -237,7 +237,7 @@ function choose(state, action, branches, total) {
   }[action]
 }
 
-function render() {
+function render(selected) {
   const state = path.at(-1)
   const {left, q, p, cash} = state
   el('horizon').disabled = el('prior').disabled = path.length > 1
@@ -281,7 +281,7 @@ function render() {
     button.onclick = () => choose(state, action, branches, now + later)
     el('quotes').append(button)
   }
-  el('quotes').querySelector('[value=' + optimal.action + ']').click()
+  el('quotes').querySelector('[value=' + (selected ?? optimal.action) + ']').click()
 }
 
 function reset() {
@@ -291,7 +291,10 @@ function reset() {
   render()
 }
 el('reset').onclick = reset
-el('undo').onclick = () => { path.pop(); render() }
+el('undo').onclick = () => {
+  const last = path.pop()
+  render(last.action)
+}
 el('prior').oninput = el('horizon').onchange = reset
 reset()
 </script>

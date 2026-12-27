@@ -12,6 +12,8 @@ export function optimal(policy, {left, q, p}) {
 }
 
 export function outcomes({left, q, p, cash}, action) {
+  if (!['bid', 'ask', 'both', 'pass'].includes(action)) throw new RangeError('Unknown quote')
+  if (left <= 0) return []
   const bid = Number(action === 'bid' || action === 'both')
   const ask = Number(action === 'ask' || action === 'both')
   if ((bid && q === 2) || (ask && q === -2)) return []

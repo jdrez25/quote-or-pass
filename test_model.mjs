@@ -21,6 +21,14 @@ test('a missed bid carries information, a missed two-sided quote does not', () =
   assert.equal(outcomes(state, 'both')[0].next.p, 0.5)
 })
 
+test('settlement ends the game and misspelled quotes cannot become a pass', () => {
+  const state = {left:0, q:0, p:0.5, cash:0}
+  for (const action of ['bid', 'ask', 'both', 'pass']) {
+    assert.deepEqual(outcomes(state, action), [])
+  }
+  assert.throws(() => outcomes({...state, left:1}, 'bdi'), RangeError)
+})
+
 function checkState(state) {
   const values = {}
   for (const action of ['bid', 'ask', 'both', 'pass']) {
