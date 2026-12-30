@@ -112,7 +112,7 @@ footer { margin-top:18px }
     <div class="kicker">Bayesian market making</div>
     <h1>Quote <em>or</em> pass?</h1>
   </div>
-  <p>The asset settles at −2 or +2 ticks. At +2, customers buy four times as often as they sell. At −2, the odds reverse. Choose a quote, then follow any possible outcome. Even silence can move your estimate.</p>
+  <p>The asset settles at −2 or +2 ticks. At +2, customers buy four times as often as they sell. At −2, the odds reverse. Try posting just a bid. If nobody sells, what happens to the chance of a +2 settlement?</p>
 </header>
 <div class="controls">
   <label>Rounds <select id="horizon">
@@ -138,13 +138,13 @@ footer { margin-top:18px }
     </div>
     <div id="map" role="img"></div>
     <div class="axis"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-    <p class="hint">The line marks P(+2). The outlined row is your inventory. At a tie, the chart shows one optimal action.</p>
+    <p class="hint">The line shows your current estimate of P(+2). Find your inventory in the outlined row. If two quotes tie, the chart shows one of them.</p>
   </section>
   <section>
     <h2>Choose a quote</h2>
     <div class="columns"><span>Action</span><span>Now</span><span>Later</span><span>Total</span></div>
     <div id="quotes"></div>
-    <p class="hint">Expected gains in ticks from this point, assuming optimal play after this round. A bid buys at −1. An ask sells at +1.</p>
+    <p class="hint">A bid buys at −1. An ask sells at +1. Each payoff assumes you take the best available quote in every later round.</p>
   </section>
 </div>
 <section>

@@ -112,6 +112,15 @@ class TestStress(unittest.TestCase):
             self.assertEqual(sum(dist.values()), 1)
             self.assertEqual(sum(p * x for x, p in dist.items()), quote(t, 0, F(1, 2))[1])
 
+    def test_loss_risk_when_orders_are_more_informed(self):
+        # Reweight the same histories. The dealer still assumes 80% accuracy.
+        counts = histories(10)
+        for accuracy, loss_pct in [(F(4, 5), 15.21), (F(19, 20), 59.99)]:
+            dist = distribution(counts, 10, accuracy)
+            loss = sum(p for x, p in dist.items() if x < 0)
+            self.assertAlmostEqual(float(100 * loss), loss_pct, places=2)
+            self.assertGreater(sum(x * p for x, p in dist.items()), 0)
+
     def test_perfectly_informed_orders(self):
         # Once every buy signals high and every sell signals low, a fill loses a tick.
         dist = distribution(histories(10), 10, 1)

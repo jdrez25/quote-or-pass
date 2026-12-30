@@ -1,6 +1,8 @@
 # Quote or pass?
 
-A dealer can post a bid, an ask, both or neither. Every opening trade has negative expected value at even odds. When is the information worth paying for?
+I lose 1/12 of a tick on average if I post a bid at even odds and the game ends there. Give me one more round and I’d take that bet. Why?
+
+I can post a bid, an ask, both or neither. If I only post a bid and nobody sells, the probability of a high settlement rises from 50% to about 71%. With a round left, I can use that information.
 
 With zero inventory and a 50% prior, **pass with one round left, quote one side with two through nine, and quote both with ten through twelve**. At nine rounds, quoting both costs 0.0123 ticks relative to quoting one side. At ten it gains 0.0141 ticks.
 
@@ -18,7 +20,7 @@ python stress.py
 python -m unittest discover -v
 ```
 
-Open `dist/play.html` locally. Set two rounds and 50%, choose **Bid**, then try **No fill**. Undo the observation and try **Bid filled**. The dealer switches sides. The file runs offline and lets you follow any branch. All values in the walkthrough are rounded for display.
+Open `dist/play.html` offline. Set two rounds and 50%. Choose **Bid**, then **No fill**. The best next quote is another bid. Click **Undo** and try **Bid filled** instead. Now the best move is to sell. The walkthrough rounds the numbers for display.
 
 ## Why a missed fill matters
 
@@ -42,13 +44,13 @@ The two-round value is $-1/12+(5/12)(4/15)+(7/12)(1/6)=1/8$ tick. Passing leaves
 
 For a fixed contingent plan, let $L$ and $H$ be the expected payoffs conditional on low and high settlement. At prior $p$ its value is $(1-p)L+pH$. Taking the maximum over plans gives a convex, piecewise linear function. This is the two-state case of [finite-horizon POMDP value iteration](https://www.pomdp.org/tutorial/pomdp-solving.html).
 
-The useful shortcut is in `backup`. Each observation changes the posterior monotonically with the prior. For an observation with conditional counts $l,h$, a child policy switches at posterior $b$ when the parent prior reaches
+I used one property of this model to avoid trying every combination of future quotes in `backup`. Each observation changes the posterior monotonically with the prior. For an observation with conditional counts $l,h$, a child policy switches at posterior $b$ when the parent prior reaches
 
 $$
 p = \frac{bl}{bl + (1-b)h}.
 $$
 
-Map the switches back to the parent, sort them and update only the payoff terms that change. Between adjacent switches the best continuation for every observation stays fixed. At twelve rounds, a two-sided opening quote with zero inventory has **212 × 212 × 228 = 10,247,232** combinations of child pieces. The sweep yields **310** candidate lines for that action before the final maximization. Those counts describe candidate plans, not a timing benchmark.
+Map the switches back to the parent, sort them and update only the payoff terms that change. Between adjacent switches the best continuation for every observation stays fixed. At twelve rounds, a two-sided opening quote with zero inventory has **212 × 212 × 228 = 10,247,232** combinations of child pieces. The sweep yields **310** candidate lines for that action before the final maximization. I counted candidate plans. I didn’t time the two approaches.
 
 For $K$ input pieces across a state's feasible actions and observations, sorting and hull construction take $O(K \log K)$ arithmetic operations and $O(K)$ temporary space. Integer bit lengths grow with the horizon. The solver scales conditional values by $6^t$ and uses rational intersections. At a switch it selects the line on the right. At even odds this breaks the one-sided tie in favor of a bid.
 
@@ -64,7 +66,7 @@ The dealer assumes 80% of active customers trade in the direction of settlement.
 | 95% | +0.2298 | 59.99% |
 | 100% | −0.9190 | 91.67% |
 
-The ten-round calculation covers all 59,049 customer histories, merged into 356 terminal summaries. At 95% the mean is still positive even though most paths lose money. At 100% every fill loses a tick.
+I grouped all 59,049 ten-round customer histories into 356 terminal summaries. At 95% the mean is still positive even though most paths lose money. At 100% every fill loses a tick.
 
 This is a synthetic decision problem. Prices never move, the customer ignores the dealer's inventory, and there are no fees, queue positions or competing dealers. The objective is expected terminal cash plus inventory times settlement. The results describe this model only.
 
